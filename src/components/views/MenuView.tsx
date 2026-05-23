@@ -1,12 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Search } from 'lucide-react';
-import { AnimatePresence } from 'framer-motion';
 import { CATEGORIES, MENU_ITEMS } from '../../data';
 import { MenuItemCard, MenuItemModal } from '../Shared';
 
-export function MenuView({ addToCart }: { addToCart: (i:any, q:number, c:string)=>void }) {
+export function MenuView({ addToCart, isSalonMode = false }: { 
+  addToCart: (i: any, q: number, c: string, s?: string) => void,
+  isSalonMode?: boolean 
+}) {
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeCategory, setActiveCategory] = useState('entradas');
+  const [activeCategory, setActiveCategory] = useState(CATEGORIES[0].id);
   const [selectedItem, setSelectedItem] = useState<any>(null);
   
   const activeCategoryData = React.useMemo(() => 
@@ -53,14 +55,14 @@ export function MenuView({ addToCart }: { addToCart: (i:any, q:number, c:string)
       {/* Search Bar */}
       <div className="relative mb-8">
         <div className="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none">
-          <Search className="h-5 w-5 text-white/30" />
+          <Search className="h-5 w-5 text-brand-black/40" />
         </div>
         <input 
           type="text" 
-          placeholder="¿Qué se te antoja hoy? (ceviche, parrilla, lomo...)" 
+          placeholder="¿Qué se te antoja hoy?" 
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full bg-white/5 text-white rounded-2xl py-4 pl-14 pr-4 outline-none focus:ring-4 focus:ring-brand-blue-celeste/20 transition-all shadow-sm placeholder:text-white/20 text-sm font-bold border border-white/5 focus:border-brand-blue-celeste"
+          className="w-full bg-brand-amber text-brand-black rounded-2xl py-4 pl-14 pr-4 outline-none focus:ring-4 focus:ring-brand-amber/40 transition-all shadow-xl placeholder:text-brand-black/40 text-sm font-bold border border-white/10"
         />
       </div>
 
@@ -74,7 +76,7 @@ export function MenuView({ addToCart }: { addToCart: (i:any, q:number, c:string)
                  <button 
                     key={c.id}
                     onClick={() => setActiveCategory(c.id)}
-                    className={`snap-start font-black text-xs px-8 py-3 rounded-2xl whitespace-nowrap shadow-sm tracking-widest transition-all active:scale-95 uppercase ${isActive ? 'bg-brand-blue-celeste text-black' : 'bg-white/5 text-white/60 hover:text-white border border-white/10'}`}
+                    className={`snap-start font-black text-xs px-8 py-3 rounded-2xl whitespace-nowrap shadow-xl tracking-widest transition-all active:scale-95 uppercase ${isActive ? 'bg-brand-amber text-brand-black' : 'bg-brand-red-dark text-white/50 hover:text-white border border-white/5'}`}
                  >
                     {c.label}
                  </button>
@@ -91,19 +93,24 @@ export function MenuView({ addToCart }: { addToCart: (i:any, q:number, c:string)
              <div key={sub} className="space-y-6">
                 {!isSearching && (
                   <div className="flex items-center gap-4">
-                    <h3 className="text-xl font-black text-brand-blue-celeste uppercase italic tracking-tight shrink-0">{sub}</h3>
-                    <div className="h-px bg-white/5 w-full"></div>
+                    <h3 className="text-xl font-black text-white uppercase italic tracking-tight shrink-0">{sub}</h3>
+                    <div className="h-px bg-white/20 w-full"></div>
                   </div>
                 )}
-                <div className="grid grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+                <div className="grid grid-cols-1 gap-6 md:gap-8">
                   {groupedItems[sub].map((item) => (
-                    <MenuItemCard key={`menu-${item.id}`} item={item} onClick={() => setSelectedItem(item)} />
+                    <MenuItemCard 
+                      key={`menu-${item.id}`} 
+                      item={item} 
+                      onClick={() => setSelectedItem(item)} 
+                      isSalonMode={isSalonMode}
+                    />
                   ))}
                 </div>
              </div>
            ))
          ) : (
-           <div className="py-24 flex flex-col items-center justify-center text-white/10 text-center">
+           <div className="py-24 flex flex-col items-center justify-center text-white/20 text-center">
               <Search className="w-20 h-20 mb-6 opacity-10" />
               <p className="text-xl font-black tracking-wide text-white/40 uppercase">No encontramos "{searchQuery}"</p>
               <p className="text-sm mt-2 font-bold text-white/30">Intenta buscar otro plato de nuestra carta.</p>
@@ -111,11 +118,14 @@ export function MenuView({ addToCart }: { addToCart: (i:any, q:number, c:string)
          )}
       </div>
 
-      <AnimatePresence>
-        {selectedItem && (
-          <MenuItemModal item={selectedItem} onClose={() => setSelectedItem(null)} onAdd={(q, c) => addToCart(selectedItem, q, c)} />
-        )}
-      </AnimatePresence>
+      {selectedItem && (
+        <MenuItemModal 
+          item={selectedItem} 
+          onClose={() => setSelectedItem(null)} 
+          onAdd={(q, c, s) => addToCart(selectedItem, q, c, s)} 
+          isSalonMode={isSalonMode}
+        />
+      )}
     </div>
   )
 }

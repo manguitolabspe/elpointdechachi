@@ -3,6 +3,11 @@ export type Category = {
   label: string;
 };
 
+export type MenuItemSize = {
+  name: string;
+  price: string;
+};
+
 export type MenuItem = {
   id: number;
   categoryId: string;
@@ -11,6 +16,7 @@ export type MenuItem = {
   isTop: boolean;
   title: string;
   price: string;
+  sizes?: MenuItemSize[];
   description: string;
   image: string;
 };
@@ -20,4 +26,5 @@ export type CartItem = {
   item: MenuItem;
   quantity: number;
   comment: string;
+  selectedSize?: string;
 };
